@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rent-to-Own Verdict — Lease-Option Judge</title>
+<meta name="description" content="Rent-to-own judge: option fee, rent credits and the locked price vs renting cheaper and investing the difference.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120E08">
+<link rel="icon" href="icons/icon-32.png">
+<style>
+:root{--bg:#120E08;--surface:#1D1610;--text:#F2EAD8;--accent:#D99A2B;--accent2:#6B4A2F;--muted:#B8A888;--line:#3A2C1E;--good:#8FB573;--bad:#D97A6B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 16px 60px}
+.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;font-weight:bold}
+h1{font-size:2.4rem;line-height:1.05;margin:.3em 0 .2em}h2{font-size:1.25rem;margin:0 0 .6em;color:var(--accent)}
+.sub{color:var(--muted);max-width:720px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#120E08;color:var(--text);font-size:1rem;font-family:inherit}
+button{background:var(--accent);color:#1A1206;border:0;padding:11px 16px;border-radius:999px;font-weight:bold;cursor:pointer;font-family:inherit}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.seal{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent2);color:#fff;font-weight:bold;letter-spacing:.06em}
+.big{font-size:2.1rem;color:var(--accent);font-weight:bold}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.kv b{color:var(--text)}
+.bar{height:16px;border-radius:999px;overflow:hidden;display:flex;background:#0d0906;margin:10px 0}.bar span{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--accent)}
+.hit{background:rgba(217,154,43,.16)}
+.small{font-size:.85rem;color:var(--muted)}textarea{width:100%;min-height:110px;background:#120E08;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
+footer{color:var(--muted);font-size:.85rem;margin-top:28px}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">Smoked Oak · Daily Tool No. 67</div>
+<h1>The Rent-to-Own Verdict</h1>
+<p class="sub">Rent-to-own sounds like a shortcut to ownership. Sometimes it is. Sometimes you pay an option fee and above-market rent for credits that vanish if you walk. This judge prices the deal honestly — credits, locked price, and the rent-and-save road you give up.</p>
+
+<div class="presets" id="presets"></div>
+
+<div class="grid">
+<section class="card"><h2>The Deal on the Table</h2>
+<label>Home value today ($)</label><input id="today" type="number" value="285000">
+<label>Locked purchase price in the option ($)</label><input id="locked" type="number" value="300000">
+<label>Option fee paid upfront ($)</label><input id="fee" type="number" value="7500">
+<label>Monthly rent under the option ($)</label><input id="rent" type="number" value="1850">
+<label>Rent credit banked each month ($)</label><input id="credit" type="number" value="300">
+<label>Option term (years)</label><input id="term" type="number" value="3" step="0.5">
+<label>Closing costs if you exercise (% of price)</label><input id="closingPct" type="number" value="2.5" step="0.1">
+</section>
+<section class="card"><h2>The Other Road</h2>
+<label>Rent for a comparable place ($/mo)</label><input id="altRent" type="number" value="1550">
+<label>Expected home appreciation (%/yr)</label><input id="appr" type="number" value="3" step="0.25">
+<label>Return if you invested the difference (%/yr)</label><input id="ret" type="number" value="7" step="0.25">
+<label>Chance you actually exercise / qualify (%)</label><input id="qualify" type="number" value="80">
+<p class="small">Rent-and-save means: pay the cheaper rent, invest the option fee on day one, and invest the monthly gap (option rent − market rent) every month. At the end you hold a down-payment fund — but no house and no locked price.</p>
+<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button id="saveBtn">Save case</button><button class="ghost" id="copyBtn">Copy summary</button></div>
+<div id="saved" class="small" style="margin-top:10px"></div>
+</section>
+</div>
+
+<section class="card" style="margin-top:18px"><h2>The Verdict</h2>
+<div id="seal" class="seal">—</div>
+<p id="verdictText"></p>
+<div class="grid">
+<div>
+<div class="kv"><span>Credits banked by exercise</span><b id="creditsOut">—</b></div>
+<div class="kv"><span>Effective purchase price</span><b id="effPrice">—</b></div>
+<div class="kv"><span>Projected value at exercise</span><b id="projVal">—</b></div>
+<div class="kv"><span>Equity the day you exercise</span><b id="equity">—</b></div>
+<div class="kv"><span>Closing costs to exercise</span><b id="closingOut">—</b></div>
+</div>
+<div>
+<div class="kv"><span>Option premium over renting</span><b id="premium">—</b></div>
+<div class="kv"><span>Rent-and-save fund at term end</span><b id="altFund">—</b></div>
+<div class="kv"><span>Net advantage of exercising</span><b id="netAdv">—</b></div>
+<div class="kv"><span>Risk-adjusted advantage (× qualify %)</span><b id="riskAdv">—</b></div>
+<div class="kv"><span>Break-even appreciation needed</span><b id="beAppr">—</b></div>
+</div>
+</div>
+<h3 style="color:var(--accent)">Where the money goes</h3>
+<div class="bar" id="bar"></div><div class="small" id="barLegend"></div>
+</section>
+
+<section class="card" style="margin-top:18px"><h2>Appreciation Sensitivity</h2>
+<p class="small">If the house grows slower than the break-even line, the locked price is a trap, not a gift. Your row is highlighted.</p>
+<table><thead><tr><th>Appreciation /yr</th><th>Projected value</th><th>Equity at exercise</th><th>Net advantage</th></tr></thead><tbody id="sens"></tbody></table>
+</section>
+
+<section class="card" style="margin-top:18px"><h2>Plain Talk</h2>
+<p>Credits are not savings. They only exist if you exercise, on this house, by the deadline, and qualify for a mortgage then. If any of those fail, the fee and the rent premium are gone. A fair deal locks a price near today's value, credits a real slice of rent, and gives you at least two years. A trap locks tomorrow's hoped-for price today and keeps your fee either way.</p>
+<textarea id="summary" readonly></textarea>
+</section>
+<footer>Client-side only. No data leaves your browser. Estimates, not legal or financial advice — have a real-estate attorney read any lease-option before you sign.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>{const s=n<0?'-':'';return s+'$'+Math.abs(Math.round(n)).toLocaleString()};
+const PRESETS={
+ 'Fair Starter':{today:285000,locked:300000,fee:7500,rent:1850,credit:300,term:3,closingPct:2.5,altRent:1550,appr:3,ret:7,qualify:80},
+ 'High-Fee Trap':{today:260000,locked:310000,fee:15000,rent:2100,credit:150,term:2,closingPct:2.5,altRent:1500,appr:2,ret:7,qualify:60},
+ 'Seller-Friendly Fair':{today:340000,locked:345000,fee:5000,rent:2000,credit:400,term:3,closingPct:2,altRent:1750,appr:3.5,ret:7,qualify:85},
+ 'Long Runway':{today:220000,locked:238000,fee:6000,rent:1450,credit:350,term:5,closingPct:2.5,altRent:1250,appr:3,ret:7,qualify:75}
+};
+function fvMonthly(pmt,annualPct,months){const r=annualPct/100/12;if(Math.abs(r)<1e-9)return pmt*months;return pmt*((Math.pow(1+r,months)-1)/r)}
+function calc(inp){
+ const months=Math.round(inp.term*12);
+ const credits=inp.credit*months;
+ const effPrice=inp.locked-credits;
+ const closing=inp.locked*inp.closingPct/100;
+ const proj=inp.today*Math.pow(1+inp.appr/100,inp.term);
+ const equity=proj-effPrice;
+ const extraRent=Math.max(0,inp.rent-inp.altRent)*months;
+ const premium=inp.fee+extraRent;
+ const altFund=inp.fee*Math.pow(1+inp.ret/100,inp.term)+fvMonthly(Math.max(0,inp.rent-inp.altRent),inp.ret,months);
+ // Net advantage of exercising vs renting-and-saving then buying at market:
+ // you gain equity at exercise, you pay closing, and the alternative fund is the opportunity cost of fee+extra rent (credits already counted in effPrice, premium counted via altFund growth approximated by premium+growth)
+ const netAdv=equity-closing-altFund+credits*0; // credits reduce price, already in equity; altFund captures fee+extra rent grown
+ // break-even appreciation: solve proj such that netAdv=0 => proj = effPrice+closing+altFund
+ const beProj=effPrice+closing+altFund;
+ const beAppr=(Math.pow(beProj/inp.today,1/inp.term)-1)*100;
+ const riskAdv=netAdv*(inp.qualify/100)-(1-inp.qualify/100)*premium;
+ return {months,credits,effPrice,closing,proj,equity,extraRent,premium,altFund,netAdv,beAppr,riskAdv};
+}
+function getInputs(){const o={};['today','locked','fee','rent','credit','term','closingPct','altRent','appr','ret','qualify'].forEach(k=>o[k]=parseFloat($(k).value)||0);return o}
+function render(){
+ const inp=getInputs(),r=calc(inp);
+ let seal,txt;
+ if(inp.locked>r.proj*1.10){seal='OPTION TRAP';txt='The locked price sits more than 10% above where this house is projected to be worth. You would pay a premium to buy an overpriced house — and pay rent premium for the privilege.'}
+ else if(r.riskAdv>5000){seal='EXERCISE PATH PAYS';txt='Even after pricing the chance you never qualify, exercising beats renting and saving. The credits and the locked price are doing real work here.'}
+ else if(r.riskAdv<-5000){seal='RENT & SAVE WINS';txt='Rent the cheaper place, invest the fee and the monthly gap, and buy on the open market later. This option charges you for a shortcut that does not shorten anything.'}
+ else{seal='CLOSE CALL';txt='The math is within $5,000 either way once risk is priced. Negotiate: a lower locked price, a bigger monthly credit, or a longer term flips this deal.'}
+ $('seal').textContent=seal;$('verdictText').textContent=txt;
+ $('creditsOut').textContent=fmt(r.credits);$('effPrice').textContent=fmt(r.effPrice);$('projVal').textContent=fmt(r.proj);
+ $('equity').textContent=fmt(r.equity);$('closingOut').textContent=fmt(r.closing);$('premium').textContent=fmt(r.premium);
+ $('altFund').textContent=fmt(r.altFund);$('netAdv').textContent=fmt(r.netAdv);$('riskAdv').textContent=fmt(r.riskAdv);
+ $('beAppr').textContent=r.beAppr.toFixed(2)+'%/yr';
+ const total=Math.max(1,r.premium+r.credits);
+ $('bar').innerHTML='<span style="background:#D99A2B;width:'+(r.premium/total*100)+'%"></span><span style="background:#8FB573;width:'+(r.credits/total*100)+'%"></span>';
+ $('barLegend').textContent='Amber: premium you pay over renting ('+fmt(r.premium)+'). Green: credits banked if you exercise ('+fmt(r.credits)+'). Credits only exist if you close.';
+ let rows='';
+ [-1,0,1,2,3,4,5,6].forEach(a=>{const rr=calc({...inp,appr:a});const hit=Math.abs(a-inp.appr)<0.01?' class="hit"':'';rows+='<tr'+hit+'><td>'+a+'%</td><td>'+fmt(rr.proj)+'</td><td>'+fmt(rr.equity)+'</td><td>'+fmt(rr.netAdv)+'</td></tr>'});
+ $('sens').innerHTML=rows;
+ $('summary').value='Rent-to-Own Verdict: '+seal+'\nToday $'+inp.today.toLocaleString()+' | Locked '+fmt(inp.locked)+' | Fee '+fmt(inp.fee)+'\nRent '+fmt(inp.rent)+'/mo, credit '+fmt(inp.credit)+'/mo, term '+inp.term+' yrs\nCredits banked: '+fmt(r.credits)+' | Effective price: '+fmt(r.effPrice)+'\nProjected value: '+fmt(r.proj)+' | Equity at exercise: '+fmt(r.equity)+'\nRent-and-save fund: '+fmt(r.altFund)+' | Net advantage: '+fmt(r.netAdv)+' | Risk-adjusted: '+fmt(r.riskAdv)+'\nBreak-even appreciation: '+r.beAppr.toFixed(2)+'%/yr';
+}
+['today','locked','fee','rent','credit','term','closingPct','altRent','appr','ret','qualify'].forEach(k=>$(k).addEventListener('input',render));
+Object.keys(PRESETS).forEach(name=>{const b=document.createElement('button');b.className='ghost';b.textContent=name;b.onclick=()=>{Object.entries(PRESETS[name]).forEach(([k,v])=>$(k).value=v);render()};$('presets').appendChild(b)});
+$('saveBtn').onclick=()=>{const inp=getInputs();const all=JSON.parse(localStorage.getItem('rto-cases')||'[]');all.push({t:Date.now(),inp,seal:$('seal').textContent});localStorage.setItem('rto-cases',JSON.stringify(all));$('saved').textContent='Saved. '+all.length+' case(s) in this browser.'};
+$('copyBtn').onclick=()=>{$('summary').select();navigator.clipboard&&navigator.clipboard.writeText($('summary').value)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script></body></html>
